@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>النور جروب - إيصال استلام نقدية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ====== RESET & BASE ====== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            min-height: 100vh;
+            padding: 16px 12px 30px;
+            direction: rtl;
+        }
+        .app-container {
+            max-width: 520px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 12px 40px rgba(13, 43, 94, 0.12);
+            padding: 24px 20px 30px;
+        }
+        /* ====== HEADER ====== */
+        .header {
+            text-align: center;
+            padding-bottom: 18px;
+            border-bottom: 3px solid #f57c00;
+            margin-bottom: 22px;
+            position: relative;
+        }
+        .header h1 {
+            font-size: 30px;
+            font-weight: 800;
+            color: #0d2b5e;
+        }
+        .header .sub-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f57c00;
+            background: #fff3e0;
+            display: inline-block;
+            padding: 4px 24px;
+            border-radius: 30px;
+            margin-top: 6px;
+        }
+        /* ====== FORM ====== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0d2b5e;
+            margin-bottom: 5px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 2px solid #e8ecf1;
+            border-radius: 14px;
+            background: #fafbfc;
+            font-family: 'Cairo', sans-serif;
+            transition: border 0.25s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #0d2b5e;
+            box-shadow: 0 0 0 4px rgba(13, 43, 94, 0.08);
+            background: #ffffff;
+        }
+        .inline-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .inline-group .form-group {
+            flex: 1;
+            min-width: 120px;
+            margin-bottom: 0;
+        }
+        /* ====== LIVE BALANCE ====== */
+        .balance-live {
+            background: linear-gradient(135deg, #0d2b5e, #1a3a7a);
+            border-radius: 18px;
+            padding: 16px 22px;
+            margin: 20px 0 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .balance-live .label {
+            font-size: 17px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.85);
+        }
+        .balance-live .amount {
+            font-size: 32px;
+            font-weight: 800;
+            color: #f57c00;
+            background: rgba(255,255,255,0.12);
+            padding: 2px 20px;
+            border-radius: 40px;
+        }
+        .balance-live .amount.negative { color: #ff6b6b; }
+        /* ====== BUTTON ====== */
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, #f57c00, #e65100);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(245, 124, 0, 0.35);
+            font-family: 'Cairo', sans-serif;
+            margin-top: 6px;
+            transition: transform 0.15s;
+        }
+        .btn-primary:active { transform: scale(0.96); }
+        /* ====== RECEIPT PREVIEW ====== */
+        .preview-wrapper {
+            margin-top: 28px;
+            border-top: 2px dashed #e8ecf1;
+            padding-top: 20px;
+        }
+        .preview-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #7a8799;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        #receiptPreview {
+            background: #ffffff;
+            border: 2px solid #e8ecf1;
+            border-radius: 18px;
+            padding: 20px 18px;
+        }
+        /* ====== RECEIPT STYLES (Preview only, colorful) ====== */
+        .receipt-content {
+            font-family: 'Cairo', sans-serif;
+        }
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px solid #0d2b5e;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+        }
+        .receipt-header .brand {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0d2b5e;
+            line-height: 1.2;
+        }
+        .receipt-header .title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-top: 2px;
+        }
+        .receipt-header .date {
+            font-size: 12px;
+            color: #888;
+            margin-top: 2px;
+        }
+        .receipt-body {
+            padding: 0;
+        }
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid #f0f2f5;
+            align-items: center;
+        }
+        .receipt-row .label {
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: right;
+        }
+        .receipt-row .value {
+            color: #0d2b5e;
+            font-weight: 600;
+            font-size: 14px;
+            direction: ltr;
+            text-align: right;
+            max-width: 55%;
+            word-break: break-word;
+        }
+        .receipt-row.remaining-row {
+            background: #fff3e0;
+            border-radius: 6px;
+            padding: 6px 12px !important;
+            margin-top: 6px !important;
+            border: 2px solid #f57c00 !important;
+            border-bottom: 2px solid #f57c00 !important;
+        }
+        .receipt-row.remaining-row .label {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0d2b5e;
+        }
+        .receipt-row.remaining-row .value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #f57c00;
+        }
+        .receipt-row.remaining-row .value.negative {
+            color: #e53935;
+        }
+        .receipt-footer {
+            text-align: center;
+            border-top: 1px solid #ddd;
+            padding-top: 6px;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #777;
+        }
+        /* ====== PRINT STYLES (Single receipt, 80x100mm, B&W, compact) ====== */
+        @media print {
+            body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+            .app-container { max-width: 100% !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; }
+            .header, .form-section, .btn-primary, .preview-title, .balance-live {
+                display: none !important;
+            }
+            .preview-wrapper { border: none !important; padding: 0 !important; margin: 0 !important; }
+            #receiptPreview {
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                width: 100% !important;
+                margin: 0 auto !important;
+                background: #fff !important;
+            }
+            .receipt-content { display: none !important; }
+            #emptyState { display: none !important; }
+            /* سيتم عرض محتوى الطباعة عبر JavaScript */
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+        <h1>النور جروب</h1>
+        <div class="sub-title">إيصال استلام نقدية</div>
+    </header>
+
+    <!-- ===== FORM ===== -->
+    <section class="form-section">
+        <div class="form-group">
+            <label>👤 اسم العميل</label>
+            <input type="text" id="clientName" placeholder="أدخل اسم العميل" />
+        </div>
+        <div class="form-group">
+            <label>💰 الرصيد</label>
+            <input type="number" id="balance" placeholder="المبلغ الإجمالي" step="0.01" min="0" />
+        </div>
+        <div class="inline-group">
+            <div class="form-group">
+                <label>💵 التحصيل</label>
+                <input type="number" id="collection" placeholder="المبلغ المحصل" step="0.01" min="0" />
+            </div>
+            <div class="form-group">
+                <label>📝 ملاحظات</label>
+                <input type="text" id="notes" placeholder="نقدي / تحويل / كاش" />
+            </div>
+        </div>
+
+        <div class="balance-live">
+            <span class="label">📊 الرصيد المتبقي</span>
+            <span class="amount" id="liveRemaining">0.00</span>
+        </div>
+
+        <button class="btn-primary" id="printBtn">🖨️ طباعة الإيصال (8×10 سم)</button>
+    </section>
+
+    <!-- ===== RECEIPT PREVIEW ===== -->
+    <div class="preview-wrapper">
+        <div class="preview-title">📄 معاينة الإيصال</div>
+        <div id="receiptPreview">
+            <div id="emptyState" style="text-align:center; padding:30px; color:#b0b8c5;">
+                <div style="font-size:44px;">🧾</div>
+                <p>املأ البيانات أعلاه لمعاينة الإيصال</p>
+            </div>
+            <div class="receipt-content" id="receiptContent" style="display:none;"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ===== DOM refs =====
+        const clientName = document.getElementById('clientName');
+        const balance = document.getElementById('balance');
+        const collection = document.getElementById('collection');
+        const notes = document.getElementById('notes');
+        const liveRemaining = document.getElementById('liveRemaining');
+        const receiptContent = document.getElementById('receiptContent');
+        const emptyState = document.getElementById('emptyState');
+        const printBtn = document.getElementById('printBtn');
+
+        // ===== helpers =====
+        function formatMoney(v) {
+            if (v === undefined || v === null || isNaN(v)) return '0';
+            const num = Number(v);
+            if (Number.isInteger(num)) {
+                return num.toString();
+            } else {
+                return num.toFixed(2);
+            }
+        }
+
+        function getNumber(id) {
+            const el = document.getElementById(id);
+            const v = parseFloat(el.value.trim().replace(/,/g, ''));
+            return isNaN(v) ? 0 : v;
+        }
+        function getText(id) { return document.getElementById(id).value.trim(); }
+        function getToday() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        // ===== build receipt HTML (without emojis) =====
+        function buildReceiptHTML(name, bal, coll, note, remaining, date) {
+            const isNegative = remaining < 0;
+            return `
+                <div class="receipt-header">
+                    <div class="brand">النور جروب</div>
+                    <div class="title">إيصال استلام نقدية</div>
+                    <div class="date">${date}</div>
+                </div>
+                <div class="receipt-body">
+                    <div class="receipt-row">
+                        <span class="label">العميل</span>
+                        <span class="value">${name || '---'}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">الرصيد</span>
+                        <span class="value">${formatMoney(bal)}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">التحصيل</span>
+                        <span class="value">${formatMoney(coll)}</span>
+                    </div>
+                    <div class="receipt-row">
+                        <span class="label">ملاحظات</span>
+                        <span class="value" style="font-weight:400; color:#4a5568;">${note || '---'}</span>
+                    </div>
+                    <div class="receipt-row remaining-row">
+                        <span class="label">الرصيد المتبقي</span>
+                        <span class="value ${isNegative ? 'negative' : ''}">${formatMoney(remaining)}</span>
+                    </div>
+                </div>
+                <div class="receipt-footer">شكراً لتعاملكم معنا</div>
+            `;
+        }
+
+        // ===== update preview and live balance =====
+        function updatePreview() {
+            const name = getText('clientName');
+            const bal = getNumber('balance');
+            const coll = getNumber('collection');
+            const note = getText('notes');
+            const remaining = bal - coll;
+            const date = getToday();
+
+            liveRemaining.textContent = formatMoney(remaining);
+            liveRemaining.classList.toggle('negative', remaining < 0);
+
+            if (!name && bal === 0 && coll === 0) {
+                receiptContent.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            const html = buildReceiptHTML(name, bal, coll, note, remaining, date);
+            receiptContent.innerHTML = html;
+            receiptContent.style.display = 'block';
+            emptyState.style.display = 'none';
+        }
+
+        // ===== print SINGLE receipt, 80x100mm, B&W, compact =====
+        function printSingleReceipt() {
+            updatePreview();
+
+            const name = getText('clientName');
+            const bal = getNumber('balance');
+            const coll = getNumber('collection');
+            const note = getText('notes');
+            const remaining = bal - coll;
+            const date = getToday();
+
+            const receiptHTML = buildReceiptHTML(name, bal, coll, note, remaining, date);
+
+            const printWin = window.open('', '_blank', 'width=400,height=600');
+            if (!printWin) {
+                alert('الرجاء السماح للنوافذ المنبثقة لطباعة الإيصال.');
+                return;
+            }
+
+            printWin.document.write(`
+                <html dir="rtl">
+                <head>
+                    <title>إيصال النور جروب</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+                    <style>
+                        * { margin:0; padding:0; box-sizing:border-box; }
+                        body {
+                            font-family: 'Cairo', sans-serif;
+                            background: #fff;
+                            padding: 0;
+                            margin: 0;
+                            direction: rtl;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            min-height: 100vh;
+                        }
+                        /* الإيصال بحجم 80x100mm مع هوامش داخلية صغيرة لتقليل الارتفاع */
+                        .receipt-wrapper {
+                            width: 80mm;
+                            height: 100mm;
+                            padding: 3mm 3mm;
+                            background: #fff;
+                            border: 2px solid #000;
+                            border-radius: 4px;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                        }
+                        .receipt-header {
+                            text-align: center;
+                            border-bottom: 2px solid #000;
+                            padding-bottom: 4px;
+                            margin-bottom: 4px;
+                        }
+                        .receipt-header .brand {
+                            font-size: 20px;
+                            font-weight: 800;
+                            color: #000;
+                            line-height: 1.2;
+                        }
+                        .receipt-header .title {
+                            font-size: 16px;
+                            font-weight: 700;
+                            color: #000;
+                            margin-top: 1px;
+                        }
+                        .receipt-header .date {
+                            font-size: 11px;
+                            color: #555;
+                            margin-top: 1px;
+                        }
+                        .receipt-body {
+                            flex: 1;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: center;
+                        }
+                        .receipt-row {
+                            display: flex;
+                            justify-content: space-between;
+                            padding: 3px 0;
+                            border-bottom: 1px solid #ddd;
+                            align-items: center;
+                        }
+                        .receipt-row .label {
+                            color: #000;
+                            font-weight: 600;
+                            font-size: 13px;
+                            text-align: right;
+                        }
+                        .receipt-row .value {
+                            color: #000;
+                            font-weight: 600;
+                            font-size: 13px;
+                            direction: ltr;
+                            text-align: right;
+                            max-width: 55%;
+                            word-break: break-word;
+                        }
+                        /* مربع الرصيد المتبقي مضغوط أكثر */
+                        .receipt-row.remaining-row {
+                            background: #f5f5f5;
+                            border: 2px solid #000 !important;
+                            border-radius: 4px;
+                            padding: 4px 10px !important;
+                            margin-top: 4px !important;
+                        }
+                        .receipt-row.remaining-row .label {
+                            font-size: 15px;
+                            font-weight: 700;
+                            color: #000;
+                        }
+                        .receipt-row.remaining-row .value {
+                            font-size: 20px;
+                            font-weight: 800;
+                            color: #000;
+                        }
+                        .receipt-row.remaining-row .value.negative {
+                            color: #000;
+                            font-weight: 900;
+                        }
+                        .receipt-footer {
+                            text-align: center;
+                            border-top: 1px solid #000;
+                            padding-top: 4px;
+                            margin-top: 4px;
+                            font-size: 11px;
+                            color: #000;
+                        }
+                        @page {
+                            size: 80mm 100mm;
+                            margin: 0;
+                        }
+                        body * {
+                            -webkit-print-color-adjust: exact !important;
+                            print-color-adjust: exact !important;
+                            color-adjust: exact !important;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="receipt-wrapper">
+                        ${receiptHTML}
+                    </div>
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                            window.close();
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+        }
+
+        // ===== event listeners =====
+        [clientName, balance, collection, notes].forEach(el => {
+            el.addEventListener('input', updatePreview);
+            el.addEventListener('blur', updatePreview);
+        });
+
+        printBtn.addEventListener('click', printSingleReceipt);
+
+        // ===== init =====
+        updatePreview();
+
+        // ===== handle Enter key =====
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.target.closest('.form-group')) {
+                e.preventDefault();
+                printBtn.click();
+            }
+        });
+
+        // ===== ensure number inputs format =====
+        document.querySelectorAll('input[type="number"]').forEach(el => {
+            el.addEventListener('blur', function() {
+                let v = parseFloat(this.value.trim().replace(/,/g, ''));
+                if (!isNaN(v) && v >= 0) this.value = v.toFixed(2);
+                else if (this.value.trim() !== '') this.value = '';
+            });
+            el.addEventListener('keydown', function(e) {
+                if (e.key === '-' || e.key === 'e' || e.key === 'E') e.preventDefault();
+            });
+        });
+
+    })();
+</script>
+
+</body>
+</html>
