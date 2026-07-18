@@ -7,6 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبات PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         /* ====== RESET & BASE ====== */
         * {
@@ -16,8 +19,8 @@
         }
         body {
             font-family: 'Cairo', 'Segoe UI', sans-serif;
-            background: #f5f5f5;
-            color: #000000;
+            background: #f0f2f5;
+            color: #1a1a2e;
             min-height: 100vh;
             padding: 16px 12px 30px;
             direction: rtl;
@@ -26,53 +29,58 @@
             max-width: 520px;
             margin: 0 auto;
             background: #ffffff;
-            border: 1px solid #111111;
-            padding: 20px 18px 24px;
+            border-radius: 28px;
+            box-shadow: 0 12px 40px rgba(13, 43, 94, 0.12);
+            padding: 24px 20px 30px;
         }
         /* ====== HEADER ====== */
         .header {
             text-align: center;
-            padding-bottom: 12px;
-            border-bottom: 2px solid #000000;
-            margin-bottom: 18px;
+            padding-bottom: 18px;
+            border-bottom: 3px solid #f57c00;
+            margin-bottom: 22px;
         }
         .header h1 {
-            font-size: 26px;
+            font-size: 30px;
             font-weight: 800;
-            color: #000000;
+            color: #0d2b5e;
         }
         .header .sub-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: #000000;
+            font-size: 16px;
+            font-weight: 600;
+            color: #f57c00;
+            background: #fff3e0;
             display: inline-block;
-            padding: 4px 0;
-            margin-top: 4px;
+            padding: 4px 24px;
+            border-radius: 30px;
+            margin-top: 6px;
         }
         /* ====== FORM ====== */
         .form-group {
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
         .form-group label {
             display: block;
             font-size: 14px;
-            font-weight: 700;
-            color: #000000;
+            font-weight: 600;
+            color: #0d2b5e;
             margin-bottom: 5px;
         }
         .form-group input {
             width: 100%;
-            padding: 12px 14px;
-            font-size: 15px;
-            border: 1px solid #000000;
-            border-radius: 10px;
-            background: #ffffff;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 2px solid #e8ecf1;
+            border-radius: 14px;
+            background: #fafbfc;
             font-family: 'Cairo', sans-serif;
+            transition: border 0.25s;
         }
         .form-group input:focus {
             outline: none;
-            border-color: #000000;
-            box-shadow: none;
+            border-color: #0d2b5e;
+            box-shadow: 0 0 0 4px rgba(13, 43, 94, 0.08);
+            background: #ffffff;
         }
         .inline-group {
             display: flex;
@@ -86,162 +94,252 @@
         }
         /* ====== LIVE BALANCE ====== */
         .balance-live {
-            background: #ffffff;
-            border: 1px solid #000000;
-            border-radius: 10px;
-            padding: 12px 14px;
-            margin: 18px 0 14px;
+            background: linear-gradient(135deg, #0d2b5e, #1a3a7a);
+            border-radius: 18px;
+            padding: 16px 22px;
+            margin: 20px 0 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
         }
         .balance-live .label {
-            font-size: 15px;
-            font-weight: 700;
-            color: #000000;
+            font-size: 17px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.85);
         }
         .balance-live .amount {
-            font-size: 24px;
+            font-size: 32px;
             font-weight: 800;
-            color: #000000;
-            padding: 2px 10px;
-            border-radius: 6px;
+            color: #f57c00;
+            background: rgba(255,255,255,0.12);
+            padding: 2px 20px;
+            border-radius: 40px;
         }
-        .balance-live .amount.negative { color: #000000; }
+        .balance-live .amount.negative { color: #ff6b6b; }
         /* ====== BUTTON ====== */
         .btn-primary {
             width: 100%;
-            padding: 14px;
-            font-size: 18px;
+            padding: 18px;
+            font-size: 20px;
             font-weight: 700;
             color: #ffffff;
-            background: #000000;
+            background: linear-gradient(135deg, #0d2b5e, #1a3a7a);
             border: none;
-            border-radius: 10px;
+            border-radius: 16px;
             cursor: pointer;
+            box-shadow: 0 6px 20px rgba(13, 43, 94, 0.35);
             font-family: 'Cairo', sans-serif;
-            margin-top: 4px;
+            margin-top: 6px;
+            transition: transform 0.15s;
         }
-        .btn-primary:active { transform: scale(0.98); }
+        .btn-primary:active { transform: scale(0.96); }
+        .btn-primary .icon { margin-left: 8px; }
         /* ====== RECEIPT PREVIEW ====== */
         .preview-wrapper {
-            margin-top: 22px;
-            border-top: 1px dashed #000000;
-            padding-top: 14px;
+            margin-top: 28px;
+            border-top: 2px dashed #e8ecf1;
+            padding-top: 20px;
         }
         .preview-title {
             font-size: 14px;
-            font-weight: 700;
-            color: #000000;
+            font-weight: 600;
+            color: #7a8799;
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 14px;
         }
         #receiptPreview {
             background: #ffffff;
-            border: 1px solid #000000;
-            border-radius: 10px;
-            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            padding: 8px;
+            display: inline-block;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto;
+            box-shadow: none;
         }
-        /* ====== RECEIPT STYLES ====== */
+        /* ====== RECEIPT CONTENT (Optimized for Thermal Printer 75mm) ====== */
         .receipt-content {
             font-family: 'Cairo', sans-serif;
+            background: #ffffff;
+            border: none;
+            border-radius: 0;
+            padding: 4mm 4mm;
+            font-size: 12px;
+            color: #000;
+            line-height: 1.5;
+        }
+        .receipt-content * {
+            color: #000 !important;
         }
         .receipt-header {
             text-align: center;
-            border-bottom: 1px solid #000000;
-            padding-bottom: 6px;
-            margin-bottom: 6px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 4px;
+            margin-bottom: 4px;
+        }
+        .receipt-header .logo {
+            max-width: 40px;
+            height: auto;
+            margin-bottom: 4px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
         }
         .receipt-header .brand {
-            font-size: 22px;
-            font-weight: 800;
-            color: #000000;
-            line-height: 1.2;
+            font-size: 18px;
+            font-weight: 900;
+            color: #000;
+            line-height: 1.1;
+            margin: 4px 0;
         }
         .receipt-header .title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #000000;
-            margin-top: 2px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #000;
+            margin: 2px 0;
         }
         .receipt-header .date {
             font-size: 12px;
-            color: #000000;
-            margin-top: 2px;
+            font-weight: 700;
+            color: #000;
+            margin-top: 4px;
+            border-top: 1px dashed #000;
+            padding-top: 4px;
         }
         .receipt-body {
             padding: 0;
+            margin: 10px 0;
         }
         .receipt-row {
             display: flex;
             justify-content: space-between;
-            padding: 4px 0;
-            border-bottom: 1px solid #000000;
+            padding: 10px 0;
+            border-bottom: 1px solid #000;
+            margin-bottom: 6px;
             align-items: center;
+            font-size: 12px;
+        }
+        .receipt-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
         }
         .receipt-row .label {
-            color: #000000;
-            font-weight: 700;
-            font-size: 13px;
+            color: #000;
+            font-weight: 800;
+            font-size: 12px;
             text-align: right;
+            flex: 0 0 45%;
         }
         .receipt-row .value {
-            color: #000000;
+            color: #000;
             font-weight: 700;
-            font-size: 13px;
+            font-size: 12px;
             direction: ltr;
-            text-align: right;
-            max-width: 55%;
+            text-align: left;
+            flex: 0 0 55%;
             word-break: break-word;
+            padding-left: 10px;
         }
+        /* مربع الرصيد المتبقي بارز */
         .receipt-row.remaining-row {
-            background: #ffffff;
-            border: 1px solid #000000;
-            border-radius: 6px;
-            padding: 6px 10px !important;
-            margin-top: 6px !important;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            background: #ffffff !important;
+            border: none !important;
+            border-radius: 8px;
+            padding: 10px 0 !important;
+            margin: 10px 0 0 !important;
+            font-weight: 800;
+            align-self: stretch;
+            box-sizing: border-box;
+        }
+        .receipt-row.remaining-row, .receipt-row.remaining-row * {
+            color: #000 !important;
         }
         .receipt-row.remaining-row .label {
-            font-size: 14px;
+            font-size: 12px;
             font-weight: 800;
-            color: #000000;
         }
         .receipt-row.remaining-row .value {
-            font-size: 18px;
-            font-weight: 800;
-            color: #000000;
+            font-size: 14px;
+            font-weight: 900;
         }
         .receipt-row.remaining-row .value.negative {
-            color: #000000;
+            color: #000 !important;
             font-weight: 900;
         }
         .receipt-footer {
             text-align: center;
-            border-top: 1px solid #000000;
-            padding-top: 6px;
-            margin-top: 6px;
-            font-size: 12px;
-            color: #000000;
+            border-top: 1px solid #000;
+            padding-top: 2px;
+            margin-top: 3px;
+            font-size: 10px;
+            color: #000;
+            line-height: 1.3;
+            font-weight: 600;
         }
-        /* ====== PRINT STYLES ====== */
-        @media print {
-            body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
-            .app-container { max-width: 100% !important; border: none !important; padding: 0 !important; }
-            .header, .form-section, .btn-primary, .preview-title, .balance-live {
-                display: none !important;
-            }
-            .preview-wrapper { border: none !important; padding: 0 !important; margin: 0 !important; }
-            #receiptPreview {
-                border: none !important;
-                border-radius: 0 !important;
-                padding: 0 !important;
-                width: 100% !important;
-                margin: 0 auto !important;
-                background: #fff !important;
-            }
-            .receipt-content { display: block !important; }
-            #emptyState { display: none !important; }
+        .receipt-footer .note {
+            font-weight: 600;
+            font-size: 9px;
+            color: #000;
+            margin-top: 1px;
+        }
+        /* ====== EMPTY STATE ====== */
+        #emptyState {
+            text-align: center;
+            padding: 20px;
+            color: #b0b8c5;
+        }
+        #emptyState .big-icon {
+            font-size: 40px;
+        }
+        /* ====== SUGGESTIONS DROPDOWN ====== */
+        .suggestions-container {
+            position: relative;
+        }
+        .suggestions-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 2px solid #0d2b5e;
+            border-top: none;
+            border-radius: 0 0 14px 14px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 6px 12px rgba(13, 43, 94, 0.15);
+            display: none;
+        }
+        .suggestions-list.active {
+            display: block;
+        }
+        .suggestion-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #e8ecf1;
+            transition: background 0.15s;
+            font-size: 14px;
+            color: #0d2b5e;
+            font-weight: 500;
+        }
+        .suggestion-item:hover {
+            background: #f0f2f5;
+        }
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 420px) {
+            .app-container { padding: 16px 12px; }
+            .balance-live .amount { font-size: 26px; }
+            .inline-group { flex-direction: column; gap: 0; }
+            .inline-group .form-group { margin-bottom: 16px; }
+            #receiptPreview { max-width: 100%; }
         }
     </style>
 </head>
@@ -257,9 +355,10 @@
 
     <!-- ===== FORM ===== -->
     <section class="form-section">
-        <div class="form-group">
+        <div class="form-group suggestions-container">
             <label>👤 اسم العميل</label>
-            <input type="text" id="clientName" placeholder="أدخل اسم العميل" />
+            <input type="text" id="clientName" placeholder="أدخل اسم العميل" autocomplete="off" />
+            <div class="suggestions-list" id="suggestionsList"></div>
         </div>
         <div class="form-group">
             <label>💰 الرصيد</label>
@@ -281,15 +380,20 @@
             <span class="amount" id="liveRemaining">0.00</span>
         </div>
 
-        <button class="btn-primary" id="printBtn">🖨️ طباعة الإيصال (8×10 سم)</button>
+        <button class="btn-primary" id="savePdfBtn">
+            <span class="icon">📄</span> حفظ PDF (75×140 مم)
+        </button>
+        <button class="btn-primary" id="saveImageBtn" style="background: linear-gradient(135deg, #1a7f34, #2da545); margin-top: 8px;">
+            <span class="icon">🖼️</span> حفظ كصورة
+        </button>
     </section>
 
     <!-- ===== RECEIPT PREVIEW ===== -->
     <div class="preview-wrapper">
-        <div class="preview-title">📄 معاينة الإيصال</div>
+        <div class="preview-title">📄 معاينة الإيصال (سيتم حفظه كـ PDF)</div>
         <div id="receiptPreview">
-            <div id="emptyState" style="text-align:center; padding:30px; color:#b0b8c5;">
-                <div style="font-size:44px;">🧾</div>
+            <div id="emptyState">
+                <div class="big-icon">🧾</div>
                 <p>املأ البيانات أعلاه لمعاينة الإيصال</p>
             </div>
             <div class="receipt-content" id="receiptContent" style="display:none;"></div>
@@ -310,7 +414,12 @@
         const liveRemaining = document.getElementById('liveRemaining');
         const receiptContent = document.getElementById('receiptContent');
         const emptyState = document.getElementById('emptyState');
-        const printBtn = document.getElementById('printBtn');
+        const savePdfBtn = document.getElementById('savePdfBtn');
+        const saveImageBtn = document.getElementById('saveImageBtn');
+        const suggestionsList = document.getElementById('suggestionsList');
+
+        // ===== Storage Constants =====
+        const STORAGE_KEY = 'alnour_client_names';
 
         // ===== helpers =====
         function formatMoney(v) {
@@ -334,14 +443,65 @@
             return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
         }
 
-        // ===== build receipt HTML (without emojis) =====
+        // ===== Save & Load Names =====
+        function getSavedNames() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            return saved ? JSON.parse(saved) : [];
+        }
+
+        function saveClientName(name) {
+            if (!name || name.length === 0) return;
+            let names = getSavedNames();
+            // تجنب التكرار
+            if (!names.includes(name)) {
+                names.unshift(name);
+                // احتفظ بآخر 20 اسم
+                names = names.slice(0, 50);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(names));
+            }
+        }
+
+        // ===== Suggestions =====
+        function showSuggestions(searchText) {
+            if (!searchText || searchText.length < 1) {
+                suggestionsList.classList.remove('active');
+                return;
+            }
+
+            const names = getSavedNames();
+            const filtered = names.filter(name => 
+                name.includes(searchText)
+            );
+
+            if (filtered.length === 0) {
+                suggestionsList.classList.remove('active');
+                return;
+            }
+
+            suggestionsList.innerHTML = filtered.map(name => 
+                `<div class="suggestion-item" data-name="${name}">${name}</div>`
+            ).join('');
+
+            suggestionsList.classList.add('active');
+
+            // إضافة مستمعات الأحداث للعناصر المقترحة
+            document.querySelectorAll('.suggestion-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    clientName.value = this.dataset.name;
+                    suggestionsList.classList.remove('active');
+                    updatePreview();
+                });
+            });
+        }
+
+        // ===== build receipt HTML =====
         function buildReceiptHTML(name, bal, coll, note, remaining, date) {
             const isNegative = remaining < 0;
             return `
                 <div class="receipt-header">
-                    <div class="brand">النور جروب</div>
+                    <div class="brand"> ALNOUR GROUP-النور جروب</div>
                     <div class="title">إيصال استلام نقدية</div>
-                    <div class="date">${date}</div>
+                    <div class="date">التاريخ: ${date}</div>
                 </div>
                 <div class="receipt-body">
                     <div class="receipt-row">
@@ -358,18 +518,22 @@
                     </div>
                     <div class="receipt-row">
                         <span class="label">ملاحظات</span>
-                        <span class="value note-value">${note || '---'}</span>
+                        <span class="value" style="font-weight:400; color:#000;">${note || '---'}</span>
                     </div>
                     <div class="receipt-row remaining-row">
-                        <span class="label">الرصيد المتبقي</span>
+                        <span class="label">الإجمالي</span>
                         <span class="value ${isNegative ? 'negative' : ''}">${formatMoney(remaining)}</span>
                     </div>
                 </div>
-                <div class="receipt-footer">شكراً لتعاملكم معنا</div>
+                <div class="receipt-footer">
+                    <div>عند مراجعة حسابك برجاء الاتصال عل هذا الرقم
+                        01005590440</div>
+                    <div class="note">شكرا لأختياركم النور جروب</div>
+                </div>
             `;
         }
 
-        // ===== update preview and live balance =====
+        // ===== update preview =====
         function updatePreview() {
             const name = getText('clientName');
             const bal = getNumber('balance');
@@ -393,161 +557,98 @@
             emptyState.style.display = 'none';
         }
 
-        // ===== print SINGLE receipt, 80x100mm, B&W, compact =====
-        function printSingleReceipt() {
-            updatePreview();
-
+        // ===== save as PDF =====
+        function saveAsPDF() {
             const name = getText('clientName');
             const bal = getNumber('balance');
             const coll = getNumber('collection');
-            const note = getText('notes');
-            const remaining = bal - coll;
-            const date = getToday();
-
-            const receiptHTML = buildReceiptHTML(name, bal, coll, note, remaining, date);
-
-            const printWin = window.open('', '_blank', 'width=400,height=600');
-            if (!printWin) {
-                alert('الرجاء السماح للنوافذ المنبثقة لطباعة الإيصال.');
+            if (!name && bal === 0 && coll === 0) {
+                alert('الرجاء إدخال بيانات الإيصال أولاً.');
                 return;
             }
 
-            printWin.document.write(`
-                <html dir="rtl">
-                <head>
-                    <title>إيصال النور جروب</title>
-                    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-                    <style>
-                        * { margin:0; padding:0; box-sizing:border-box; }
-                        body {
-                            font-family: 'Cairo', sans-serif;
-                            background: #fff;
-                            padding: 0;
-                            margin: 0;
-                            direction: rtl;
-                            display: flex;
-                            justify-content: center;
-                            align-items: center;
-                            min-height: 100vh;
-                        }
-                        /* الإيصال بحجم 80x100mm مع هوامش داخلية صغيرة لتقليل الارتفاع */
-                        .receipt-wrapper {
-                            width: 80mm;
-                            height: 100mm;
-                            padding: 3mm 3mm;
-                            background: #fff;
-                            border: 2px solid #000;
-                            border-radius: 4px;
-                            display: flex;
-                            flex-direction: column;
-                            justify-content: space-between;
-                        }
-                        .receipt-header {
-                            text-align: center;
-                            border-bottom: 2px solid #000;
-                            padding-bottom: 4px;
-                            margin-bottom: 4px;
-                        }
-                        .receipt-header .brand {
-                            font-size: 20px;
-                            font-weight: 800;
-                            color: #000;
-                            line-height: 1.2;
-                        }
-                        .receipt-header .title {
-                            font-size: 16px;
-                            font-weight: 700;
-                            color: #000;
-                            margin-top: 1px;
-                        }
-                        .receipt-header .date {
-                            font-size: 11px;
-                            color: #555;
-                            margin-top: 1px;
-                        }
-                        .receipt-body {
-                            flex: 1;
-                            display: flex;
-                            flex-direction: column;
-                            justify-content: center;
-                        }
-                        .receipt-row {
-                            display: flex;
-                            justify-content: space-between;
-                            padding: 3px 0;
-                            border-bottom: 1px solid #ddd;
-                            align-items: center;
-                        }
-                        .receipt-row .label {
-                            color: #000;
-                            font-weight: 600;
-                            font-size: 13px;
-                            text-align: right;
-                        }
-                        .receipt-row .value {
-                            color: #000;
-                            font-weight: 600;
-                            font-size: 13px;
-                            direction: ltr;
-                            text-align: right;
-                            max-width: 55%;
-                            word-break: break-word;
-                        }
-                        /* مربع الرصيد المتبقي مضغوط أكثر */
-                        .receipt-row.remaining-row {
-                            background: #f5f5f5;
-                            border: 2px solid #000 !important;
-                            border-radius: 4px;
-                            padding: 4px 10px !important;
-                            margin-top: 4px !important;
-                        }
-                        .receipt-row.remaining-row .label {
-                            font-size: 15px;
-                            font-weight: 700;
-                            color: #000;
-                        }
-                        .receipt-row.remaining-row .value {
-                            font-size: 20px;
-                            font-weight: 800;
-                            color: #000;
-                        }
-                        .receipt-row.remaining-row .value.negative {
-                            color: #000;
-                            font-weight: 900;
-                        }
-                        .receipt-footer {
-                            text-align: center;
-                            border-top: 1px solid #000;
-                            padding-top: 4px;
-                            margin-top: 4px;
-                            font-size: 11px;
-                            color: #000;
-                        }
-                        @page {
-                            size: 80mm 100mm;
-                            margin: 0;
-                        }
-                        body * {
-                            -webkit-print-color-adjust: exact !important;
-                            print-color-adjust: exact !important;
-                            color-adjust: exact !important;
-                        }
-                    </style>
-                </head>
-                <body>
-                    <div class="receipt-wrapper">
-                        ${receiptHTML}
-                    </div>
-                    <script>
-                        window.onload = function() {
-                            window.print();
-                            window.close();
-                        };
-                    <\/script>
-                </body>
-                </html>
-            `);
-            printWin.document.close();
+            // حفظ اسم العميل
+            if (name) {
+                saveClientName(name);
+            }
+
+            updatePreview();
+
+            const element = document.getElementById('receiptContent');
+            if (!element || element.style.display === 'none') {
+                alert('لا توجد بيانات لعمل PDF.');
+                return;
+            }
+
+            html2canvas(element, {
+                scale: 4,
+                backgroundColor: '#ffffff',
+                useCORS: true,
+                logging: false,
+                width: element.scrollWidth,
+                height: element.scrollHeight
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', [76, 90]);
+
+                const pdfWidth = 76;
+                const pdfHeight = 90;
+
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+
+                const fileName = name ? `${name} - إيصال.pdf` : 'إيصال بدون اسم.pdf';
+                pdf.save(fileName);
+
+            }).catch(err => {
+                console.error('خطأ في إنشاء PDF:', err);
+                alert('حدث خطأ أثناء إنشاء PDF. تأكد من اتصال الإنترنت (لتحميل المكتبات).');
+            });
+        }
+
+        function saveAsImage() {
+            const name = getText('clientName');
+            const bal = getNumber('balance');
+            const coll = getNumber('collection');
+            if (!name && bal === 0 && coll === 0) {
+                alert('الرجاء إدخال بيانات الإيصال أولاً.');
+                return;
+            }
+
+            if (name) {
+                saveClientName(name);
+            }
+
+            updatePreview();
+
+            const element = document.getElementById('receiptContent');
+            if (!element || element.style.display === 'none') {
+                alert('لا توجد بيانات لعمل صورة.');
+                return;
+            }
+
+            html2canvas(element, {
+                scale: 4,
+                backgroundColor: '#ffffff',
+                useCORS: true,
+                logging: false,
+                width: element.scrollWidth,
+                height: element.scrollHeight
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const fileName = name ? `${name} - إيصال.png` : 'إيصال بدون اسم.png';
+
+                const link = document.createElement('a');
+                link.href = imgData;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }).catch(err => {
+                console.error('خطأ في إنشاء الصورة:', err);
+                alert('حدث خطأ أثناء إنشاء الصورة. تأكد من اتصال الإنترنت (لتحميل المكتبات).');
+            });
         }
 
         // ===== event listeners =====
@@ -556,18 +657,20 @@
             el.addEventListener('blur', updatePreview);
         });
 
-        printBtn.addEventListener('click', printSingleReceipt);
-
-        // ===== init =====
-        updatePreview();
-
-        // ===== handle Enter key =====
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && e.target.closest('.form-group')) {
-                e.preventDefault();
-                printBtn.click();
-            }
+        // إضافة حدث الإدخال لعرض الاقتراحات
+        clientName.addEventListener('input', function() {
+            showSuggestions(this.value.trim());
         });
+
+        // إخفاء الاقتراحات عند فقدان التركيز
+        clientName.addEventListener('blur', function() {
+            setTimeout(() => {
+                suggestionsList.classList.remove('active');
+            }, 200);
+        });
+
+        savePdfBtn.addEventListener('click', saveAsPDF);
+        saveImageBtn.addEventListener('click', saveAsImage);
 
         // ===== ensure number inputs format =====
         document.querySelectorAll('input[type="number"]').forEach(el => {
